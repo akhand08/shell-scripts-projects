@@ -1,36 +1,39 @@
 #!/usr/bin/env bash
 
-# Total CPU usage = us + sy + ni + wa + hi + si
+cpu_threshhold_alert() {
 
-# mem_line=$(free | grep Mem)
-# available_mem=$(echo "$mem_line" | awk '{print $7}')
-# total_mem=$(echo "$mem_line" | awk '{print $2}')
-# used_mem=$(echo "$mem_line" | awk '{print $3}')
-# cpu_info=$(top -bn1 | grep "%Cpu" )
-# cpu_usage=$(echo "$cpu_info" | awk '{print $2 + $4 + $6 + $10 + $12 + $14 + $16}')
+    usage=$1
+    threshhold=5
+    is_high=$(echo "$usage > $threshhold" | bc)
+    if [[ is_high -eq 1 ]]; then
+      echo "⚠️ CPU usage is high: $1%"
+    fi
+}
 
-# mem_usage=$((used_mem*100/total_mem))
-# mem_usage=$(echo "scale=2; $used_mem*100/$total_mem" | bc)
+memory_threshhold_alert() {
+
+    usage=$1
+    threshhold=50
+    is_high=$(echo "$usage > $threshhold" | bc)
+    if [[ is_high -eq 1 ]]; then
+      echo "⚠️ Memory usage is high: $1%"
+    fi
+}
 
 
-# # disk memory
+disk_threshhold_alert() {
 
-# disk_use_data=$(df | awk '{print $5}' | xargs) 
-# total_disk_usage=$(echo "$disk_use_data" | grep "Use%" | awk '{print $3}')
-
-
-# echo $mem_line
-# echo $available_mem
-# echo "Memory Usage: " $mem_usage
-
-# echo $cpu_usage
-
-# echo "Disk Use Data: $disk_use_data"
-# echo "Total Disk Use: $total_disk_usage"
+    usage=usage=$(echo $1 | tr -d '%')
+    threshhold=40
+    is_high=$(echo "$usage > $threshhold" | bc)
+    if [[ is_high -eq 1 ]]; then
+      echo "⚠️ DISK usage is high: $1%"
+    fi
+}
 
 while true
 do 
-    echo "Checking System Stats at $date"
+    echo "Checking System Stats at $(date)"
 
     # memory data
 
@@ -52,6 +55,14 @@ do
     echo "CPU Usage:    $total_cpu_usage%"
     echo "Memory Usage:    $total_memory_usage%"
     echo "Disk Usage:    $total_disk_usage"
+
+    cpu_threshhold_alert $total_cpu_usage
+    memory_threshhold_alert $total_memory_usage
+    disk_threshhold_alert $total_disk_usage
+
+    echo "--------------------------------------------"
+
+    
 
 
 
